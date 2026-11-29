@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Butterdown: why does toast land butter-side down?</title>
+    <meta
+      name="description"
+      content="Three slices of toast slide off three tables at the same moment. A rigid-body simulation of the tumble shows why a table is exactly the wrong height."
+    />
+    <meta name="author" content="Mehmet Burak Taşkaya" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="Why does toast land butter-side down?" />
+    <meta
+      property="og:description"
+      content="It is not bad luck and it is not the butter. From table height a slice has time for about half a turn. An interactive simulation."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://mehmetburaktaskaya.github.io/butterdown/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // The theme is set before first paint, so a dark-mode visitor never gets a flash of light.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#stage">Skip to the simulation</a>
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>Why does toast land butter-side down?</h1>
+        <p class="deck">
+          Three slices leave three tables at the same moment, set going by the same hand. Nothing
+          about the butter decides how they land. The height of the table does.
+        </p>
+      </div>
+      <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Simulation">
+        <div class="transport">
+          <button class="primary" id="play" type="button" aria-keyshortcuts="Space">Pause</button>
+          <button id="restart" type="button" aria-keyshortcuts="R">Restart</button>
+          <div class="stepper" role="group" aria-label="Step through the fall">
+            <button id="step-back" type="button" aria-label="Step back" aria-keyshortcuts=",">
+              ‹
+            </button>
+            <output id="clock" aria-live="off">0.000 s</output>
+            <button id="step-on" type="button" aria-label="Step forward" aria-keyshortcuts=".">
+              ›
+            </button>
+          </div>
+          <div class="stepper" role="group" aria-label="Slow motion">
+            <button id="slower" type="button" aria-label="Slower" aria-keyshortcuts="[">−</button>
+            <output id="rate" aria-live="off">¼×</output>
+            <button id="faster" type="button" aria-label="Faster" aria-keyshortcuts="]">+</button>
+          </div>
+          <button id="finish" type="button" aria-keyshortcuts="S">Finish the series</button>
+
+          <div class="seed">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+            <button id="reseed" type="button" aria-keyshortcuts="N">New seed</button>
+          </div>
+        </div>
+
+        <p class="drop-count" id="drop-count"></p>
+
+        <div id="lanes"></div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-line" id="verdict-line"></p>
+          <p class="verdict-detail" id="verdict-detail"></p>
+        </div>
+
+        <div class="tries" aria-label="Setups to try">
+          <span class="tries-label">Try</span>
+          <button type="button" data-preset="default">The default three</button>
+          <button type="button" data-preset="pushes">One table, three pushes</button>
+          <button type="button" data-preset="moon">The same nudge on the Moon</button>
+          <button type="button" data-preset="slab">A ridiculous slab of butter</button>
+          <button type="button" data-preset="dry">No butter at all</button>
+          <button type="button" data-preset="facedown">Butter underneath to begin with</button>
+          <button type="button" data-preset="ladder">Coffee table to bar counter</button>
+        </div>
+
+        <div class="reach" aria-labelledby="reach-title">
+          <h2 id="reach-title">How tall would the table have to be?</h2>
+          <p class="reach-line" id="reach-line"></p>
+          <canvas id="reach-strip" aria-hidden="true"></canvas>
+          <p class="reach-note" id="reach-note"></p>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <ul>
+            <li>
+              <svg viewBox="0 0 28 16" aria-hidden="true">
+                <rect x="2" y="6" width="24" height="6" rx="1" class="swatch-bread" />
+                <rect x="2" y="4" width="24" height="3" rx="1" class="swatch-butter" />
+              </svg>
+              The slice, seen edge-on; the bright strip is the butter
+            </li>
+            <li>
+              <svg viewBox="0 0 28 16" aria-hidden="true">
+                <rect x="2" y="6" width="24" height="6" rx="1" class="swatch-bread" opacity="0.4" />
+                <rect
+                  x="2"
+                  y="4"
+                  width="24"
+                  height="3"
+                  rx="1"
+                  class="swatch-butter"
+                  opacity="0.4"
+                />
+              </svg>
+              <span id="strobe-note">Where it was, at equal time steps</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="3" y="3" width="10" height="10" fill="var(--accent)" />
+              </svg>
+              A drop that landed butter-down
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect
+                  x="3.75"
+                  y="3.75"
+                  width="8.5"
+                  height="8.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+              </svg>
+              Butter-up
+            </li>
+          </ul>
+          <p>
+            Each lane is drawn to its own scale unless you switch that off; the ruler on the right
+            is marked every 10 cm, with a longer mark every half metre. All three slices get the
+            same nudge and share one clock. Under each fall is the tilt of the slice against time:
+            where the line ends inside a shaded band, the butter is underneath.
+          </p>
+        </div>
+      </section>
+
+      <aside class="settings" aria-label="Settings">
+        <details id="settings-details">
+          <summary>Settings</summary>
+          <form id="settings" onsubmit="return false;"></form>
+          <div class="settings-actions">
+            <button id="copy-link" type="button">Copy link to this setup</button>
+            <button id="reset" type="button">Reset settings</button>
+            <button id="shortcuts-open" type="button" aria-keyshortcuts="?">
+              Keyboard shortcuts
+            </button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="panel maps" id="maps" aria-labelledby="maps-title">
+        <div class="panel-head">
+          <h2 id="maps-title">Where the butter ends up</h2>
+          <p>
+            One drop is an anecdote. These two maps drop the slice from every height between 20 cm
+            and 6 m, on the left for every push speed and on the right for every overhang, with
+            everything else as set above. The stronger the colour of a spot, the larger the share of
+            <span id="map-samples"></span> landed butter-down. The numbered marks are the three
+            lanes.
+          </p>
+        </div>
+        <div class="maps-controls">
+          <button class="primary" id="map-run" type="button" aria-keyshortcuts="M">
+            Compute again
+          </button>
+          <p id="map-status" role="status"></p>
+        </div>
+        <div class="map-grid">
+          <figure>
+            <figcaption>Table height against push speed</figcaption>
+            <canvas
+              id="map-push"
+              role="img"
+              aria-label="Landing map: height against push speed"
+            ></canvas>
+          </figure>
+          <figure>
+            <figcaption>Table height against starting overhang</figcaption>
+            <canvas
+              id="map-overhang"
+              role="img"
+              aria-label="Landing map: height against overhang"
+            ></canvas>
+          </figure>
+        </div>
+        <div class="map-key" aria-label="Colour scale">
+          <span>Always butter-up</span>
+          <span class="map-ramp" aria-hidden="true"></span>
+          <span>Always butter-down</span>
+        </div>
+        <p class="maps-summary" id="map-summary"></p>
+      </section>
+
+      <section class="panel how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="prose">
+          <div>
+            <h3>Two phases</h3>
+            <p>
+              The slice is a stiff rectangle seen from the side. It starts flat on the table with
+              its centre a little past the edge, possibly moving. From then on there are two phases:
+              on the edge, and in the air.
+            </p>
+            <h3>On the edge</h3>
+            <p>
+              While the slice touches the edge, the edge pushes on it at right angles to the slice
+              with a force <var>N</var> and holds it back along the slice with friction
+              <var>F</var>. With tilt <var>θ</var>, overhang <var>r</var> measured along the slice,
+              centre of mass a height <var>e</var> above the lower face and radius of gyration
+              <var>k</var>:
+            </p>
+            <p class="equation">
+              <var>r̈</var> + <var>e</var><var>α</var> − <var>r</var><var>ω</var>² = <var>g</var> sin
+              <var>θ</var> + <var>F</var>/<var>m</var>
+            </p>
+            <p class="equation">
+              2<var>ṙ</var><var>ω</var> + <var>e</var><var>ω</var>² + <var>r</var><var>α</var> =
+              <var>g</var> cos <var>θ</var> − <var>N</var>/<var>m</var>
+            </p>
+            <p class="equation">
+              <var>k</var>²<var>α</var> = (<var>r</var><var>N</var> − <var>e</var><var>F</var>)/<var
+                >m</var
+              >
+            </p>
+            <p>
+              As long as friction can hold it, <var>r</var> stays put and the slice swings about the
+              edge like a pendulum. Energy then gives its spin directly; for a thin slice of
+              half-length <var>a</var> with <var>r</var> = <var>η</var><var>a</var> this is the
+              formula in Matthews’ paper:
+            </p>
+            <p class="equation">
+              <var>ω</var>² = (6<var>g</var>/<var>a</var>) · <var>η</var> sin <var>θ</var> / (1 +
+              3<var>η</var>²)
+            </p>
+            <p>
+              The friction it needs grows with the tilt, and it runs out at tan <var>θ</var> =
+              <var>μ</var> / (1 + 9<var>η</var>²). <span id="slip-note"></span> After that the slice
+              slides outwards while it keeps turning, and friction is set to <var>μ</var
+              ><var>N</var>. The edge lets go at the moment <var>N</var> drops to zero, which
+              happens when 2<var>ṙ</var><var>ω</var> + <var>e</var><var>ω</var>² has grown to
+              <var>g</var> cos <var>θ</var>, or earlier if the trailing end slides past the edge.
+            </p>
+            <h3>In the air</h3>
+            <p>
+              Nothing turns the slice any more, so it keeps the spin it left with. The centre of
+              mass falls on a parabola, and the fall ends when the first corner reaches the floor.
+              For a drop <var>h</var> with no downward speed to begin with, that takes
+            </p>
+            <p class="equation"><var>t</var> = √(2<var>h</var>/<var>g</var>)</p>
+            <p>
+              The slice arrives turned by <var>θ</var> = <var>θ</var><sub>0</sub> + <var>ω</var
+              ><var>t</var>. Between a quarter turn and three quarters the face that started on top
+              points at the floor, and that is the whole rule for which side lands. Past three
+              quarters it is the right way up again, and from one and a quarter turns on, down
+              again.
+            </p>
+            <p id="numbers-note"></p>
+          </div>
+          <div>
+            <h3>Why the butter does not matter</h3>
+            <p>
+              Every term in the equations carries the mass once, so the mass cancels. Butter can
+              only act by moving the centre of mass off the middle of the slice and changing how the
+              mass is spread out. <span id="butter-note"></span>
+            </p>
+            <h3>Gravity</h3>
+            <p>
+              With no push at all, the only quantities in the problem are lengths and
+              <var>g</var>, and an angle cannot depend on <var>g</var> alone. Weaker gravity makes
+              the slice leave the edge with less spin and gives it exactly that much longer to fall.
+              On the Moon the tumble is the same film played two and a half times slower. A push is
+              a speed, though, and the same push counts for more where things fall slowly.
+            </p>
+            <h3>Repeated drops</h3>
+            <p>
+              Nobody nudges toast the same way twice. For a series, the push speed and the overhang
+              of each drop are drawn from normal distributions around the set values, cut off at
+              zero. The seed fixes the draws, and all three lanes get the same ones. The interval
+              next to each tally is a 95% Wilson interval for the share of butter-down landings.
+            </p>
+            <h3>What this leaves out</h3>
+            <p>
+              Air. A slice is light for its area, and over three metres drag is no longer nothing.
+              The floor, too: by default the side is read off the tilt at first contact, and the
+              little flop you see afterwards is drawn, not computed. The setting “let it tip over
+              its corner” replaces that with a crude model in which the first corner sticks where it
+              lands and the slice keeps its angular momentum about it. Real toast bounces, slides
+              and breaks.
+            </p>
+            <p>
+              The slice cannot touch the table again once it has let go, the push is along the table
+              only, and friction when sliding is taken equal to friction when holding.
+            </p>
+            <h3>Where this comes from</h3>
+            <p>
+              R. A. J. Matthews, “Tumbling toast, Murphy’s Law and the fundamental constants”,
+              <cite>European Journal of Physics</cite> 16 (1995), 172–176. He measured the friction
+              of toast at about 0.25, worked out that a slice tipping off a table lands butter-down,
+              and put the height needed for a full turn near 3 m. His closing argument is that
+              creatures built like us could not be much taller than about 3 m without cracking their
+              skulls when they fall over, so their tables would never be tall enough. His model lets
+              go of the slice the moment it slips. This one follows the sliding, which adds spin;
+              that is why the full turn arrives lower here.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Made by
+        <a href="https://github.com/MehmetBurakTaskaya" rel="author">Mehmet Burak Taşkaya</a>. One
+        of a few small simulations of everyday questions.
+        <a href="https://github.com/MehmetBurakTaskaya/butterdown">Source on GitHub</a>, MIT
+        licensed.
+      </p>
+    </footer>
+
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Play or pause</dd>
+        </div>
+        <div>
+          <dt><kbd>,</kbd> <kbd>.</kbd></dt>
+          <dd>Step back, step forward</dd>
+        </div>
+        <div>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+          <dd>Slower, faster</dd>
+        </div>
+        <div>
+          <dt><kbd>R</kbd></dt>
+          <dd>Restart the series</dd>
+        </div>
+        <div>
+          <dt><kbd>S</kbd></dt>
+          <dd>Finish the series at once</dd>
+        </div>
+        <div>
+          <dt><kbd>N</kbd></dt>
+          <dd>New seed</dd>
+        </div>
+        <div>
+          <dt><kbd>M</kbd></dt>
+          <dd>Compute the landing maps</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>Light or dark theme</dd>
+        </div>
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>This list</dd>
+        </div>
+      </dl>
+      <form method="dialog">
+        <button class="primary" type="submit">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
