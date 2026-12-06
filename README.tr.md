@@ -215,7 +215,9 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 **Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
 
 ```
-Mehmet Burak Taşkaya. Butterdown: why does toast land butter-side down? 2026. https://mehmetburaktaskaya.github.io/butterdown/
+Mehmet Burak Taşkaya. Butterdown: why does toast land butter-side down? 2026.
+https://mehmetburaktaskaya.github.io/butterdown/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
