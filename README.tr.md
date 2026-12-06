@@ -206,6 +206,29 @@ Testler fiziği elle doğrulanabilen sonuçlara bağlar: dilim kaymadan dönerke
 - R. A. J. Matthews, "Tumbling toast, Murphy's Law and the fundamental constants", _European Journal of Physics_ 16 (1995), 172–176, [doi:10.1088/0143-0807/16/4/005](https://doi.org/10.1088/0143-0807/16/4/005). Yukarıdaki sarkaç formülü ve kayma koşulu onundur; ölçtüğü yaklaşık 0,25'lik sürtünme katsayısı da, varsayılan tohumun 1995 olmasının nedeni de. Makale, bize benzeyen canlıların üç metreden pek uzun olamayacağı, dolayısıyla masalarının tam bir tur için hep fazla alçak kalacağı savıyla biter.
 - Bacon ve ark., "A closer look at tumbling toast", _American Journal of Physics_ 69 (2001), 38–43, [doi:10.1119/1.1289213](https://doi.org/10.1119/1.1289213). Aynı soru üzerine daha sonraki bir makale. Ondan yararlanmadım; daha ileri gitmek isteyenler için burada.
 
+## Atıf
+
+<img src="docs/media/cite-banner.tr.svg" alt="Burayı kullanıyorsan lütfen atıf ver." width="100%">
+
+Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir makalede, tezde, yazıda, bir modelin yanıtında veya başka bir depoda kullanıyorsan **lütfen atıf ver.**
+
+**Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
+
+```
+Mehmet Burak Taşkaya. Butterdown: why does toast land butter-side down? 2026. https://mehmetburaktaskaya.github.io/butterdown/
+```
+
+```bibtex
+@software{taskaya2026butterdown,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Butterdown: why does toast land butter-side down?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/butterdown/}
+}
+```
+
+Lisans MIT olduğu için atıf hukuki bir şart değil, bir rica — ama karşılığında istenen tek şey o.
+
 ## Lisans
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya

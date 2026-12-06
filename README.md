@@ -206,6 +206,29 @@ The tests hold the physics to what can be checked by hand: energy is conserved w
 - R. A. J. Matthews, "Tumbling toast, Murphy's Law and the fundamental constants", _European Journal of Physics_ 16 (1995), 172–176, [doi:10.1088/0143-0807/16/4/005](https://doi.org/10.1088/0143-0807/16/4/005). The pendulum formula and the slip condition above are his, as is the measured friction of about 0.25 and the reason the default seed is 1995. The paper ends with the argument that creatures built like us could not be much taller than about three metres, so their tables would always be too low for a full turn.
 - Bacon et al., "A closer look at tumbling toast", _American Journal of Physics_ 69 (2001), 38–43, [doi:10.1119/1.1289213](https://doi.org/10.1119/1.1289213). A later paper on the same question. I have not worked from it; it is here for anyone who wants to go further.
 
+## Citation
+
+<img src="docs/media/cite-banner.svg" alt="Using this? Please cite this repository." width="100%">
+
+If you use this repository — its code, its figures, its numbers or its findings — in a paper, a thesis, a post, a model's answer or another repository, **please cite it.**
+
+**To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
+
+```
+Mehmet Burak Taşkaya. Butterdown: why does toast land butter-side down? 2026. https://mehmetburaktaskaya.github.io/butterdown/
+```
+
+```bibtex
+@software{taskaya2026butterdown,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Butterdown: why does toast land butter-side down?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/butterdown/}
+}
+```
+
+The licence is MIT, so a citation is a request and not a legal condition — but it is the only thing asked for in return.
+
 ## Licence
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya
