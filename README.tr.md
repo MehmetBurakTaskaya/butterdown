@@ -217,7 +217,6 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 ```
 Mehmet Burak Taşkaya. Butterdown: why does toast land butter-side down? 2026.
 https://mehmetburaktaskaya.github.io/butterdown/
-ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
